@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STEMQuest - Explorer Login</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .auth-page-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: radial-gradient(circle at bottom right, rgba(108, 99, 255, 0.05) 0%, transparent 60%);
+      padding: 2rem;
+    }
+    
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      animation: levelUpAnimation 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    
+    .auth-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    .auth-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, var(--primary), #a39eff);
+      border-radius: 12px;
+      color: white;
+      font-weight: 800;
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 4px 12px rgba(108, 99, 255, 0.3);
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    
+    .form-input {
+      font-family: var(--font-body);
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      outline: none;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+    
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.15);
+    }
+    
+    .auth-footer-text {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 1.5rem;
+    }
+    
+    .auth-footer-text a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    
+    .auth-footer-text a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body class="auth-page-container">
+
+  <div class="card auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">S</div>
+      <h2>Welcome Back Explorer!</h2>
+      <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">Enter your name to load your STEM journey state.</p>
+    </div>
+    
+    <form id="login-form" onsubmit="event.preventDefault(); handleLoginSubmit();">
+      <div class="form-group">
+        <label class="form-label" for="username-input">Your Full Name</label>
+        <input type="text" id="username-input" class="form-input" placeholder="e.g. Amit Sharma" required autocomplete="off">
+      </div>
+      
+      <button type="submit" class="btn btn-primary" style="width: 100%; border-radius: var(--radius-sm); padding: 0.85rem;">
+        Resume Quest
+      </button>
+    </form>
+    
+    <div class="auth-footer-text">
+      New explorer? <a href="register.html">Create a Profile here</a>
+    </div>
+  </div>
+
+  <div class="toast-container"></div>
+
+  <script src="js/progress.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // Handle Form Submit
+    function handleLoginSubmit() {
+      const name = document.getElementById('username-input').value.trim();
+      if (name) {
+        loginUser(name);
+      }
+    }
+    
+    // If user already logged in, redirect to dashboard automatically
+    document.addEventListener('DOMContentLoaded', () => {
+      const data = localStorage.getItem('stemquest_user_state');
+      if (data) {
+        const state = JSON.parse(data);
+        if (state.username && state.username !== "Guest Explorer") {
+          document.getElementById('username-input').value = state.username;
+        }
+      }
+    });
+  </script>
+</body>
+</html>

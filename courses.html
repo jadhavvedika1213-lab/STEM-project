@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STEMQuest - STEM Learning Modules</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    /* Course specific components */
+    .courses-tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 1rem;
+    }
+    
+    .tab-button {
+      background-color: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+      position: relative;
+    }
+    
+    .tab-button.active {
+      color: var(--primary);
+    }
+    
+    .tab-button.active::after {
+      content: '';
+      position: absolute;
+      bottom: -18px;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background-color: var(--primary);
+      border-radius: 2px;
+    }
+    
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+    }
+    
+    .lesson-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+    
+    .lesson-card.locked {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    
+    .lesson-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6px;
+      height: 100%;
+    }
+    
+    .lesson-card.science::before { background-color: var(--secondary); }
+    .lesson-card.mathematics::before { background-color: var(--accent); }
+    .lesson-card.technology::before { background-color: var(--primary); }
+    .lesson-card.engineering::before { background-color: #ff9800; }
+    
+    .lesson-subject-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      width: fit-content;
+      margin-bottom: 0.75rem;
+    }
+    
+    .science .lesson-subject-badge { background-color: rgba(76, 175, 80, 0.1); color: var(--secondary); }
+    .mathematics .lesson-subject-badge { background-color: rgba(255, 213, 79, 0.15); color: #b78a00; }
+    .technology .lesson-subject-badge { background-color: rgba(108, 99, 255, 0.1); color: var(--primary); }
+    .engineering .lesson-subject-badge { background-color: rgba(255, 152, 0, 0.1); color: #ff9800; }
+    
+    .lesson-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    
+    /* Lesson View Slide-Over Modal */
+    .lesson-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(11, 15, 25, 0.7);
+      backdrop-filter: blur(5px);
+      z-index: 1000;
+      display: flex;
+      justify-content: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: var(--transition);
+    }
+    
+    .lesson-modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    
+    .lesson-modal-content {
+      width: 100%;
+      max-width: 600px;
+      height: 100%;
+      background-color: var(--card);
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    .lesson-modal-overlay.open .lesson-modal-content {
+      transform: translateX(0);
+    }
+    
+    .lesson-modal-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .lesson-modal-body {
+      padding: 2rem;
+      flex-grow: 1;
+      overflow-y: auto;
+    }
+    
+    .lesson-modal-footer {
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+    }
+    
+    .step-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .step-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--border);
+      transition: var(--transition);
+    }
+    
+    .step-dot.active {
+      background-color: var(--primary);
+      width: 24px;
+      border-radius: 5px;
+    }
+    
+    .step-content-box {
+      min-height: 200px;
+      animation: slideIn 0.3s ease;
+    }
+    
+    .step-fact-card {
+      margin-top: 1.5rem;
+      background: linear-gradient(135deg, rgba(255, 213, 79, 0.1), rgba(108, 99, 255, 0.05));
+      border: 1px dashed rgba(255, 213, 79, 0.8);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.25rem;
+      font-size: 0.85rem;
+    }
+    
+    @media (max-width: 768px) {
+      .lessons-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar components -->
+    <aside class="sidebar">
+      <div class="logo-container">
+        <div class="logo-icon">S</div>
+        <div class="logo-text">STEMQuest</div>
+      </div>
+      
+      <ul class="nav-links">
+        <li class="nav-item">
+          <a href="dashboard.html">
+            <span>📊</span> <span data-lang-key="nav_dashboard">Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item active">
+          <a href="courses.html">
+            <span>🔬</span> <span data-lang-key="nav_modules">STEM Modules</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="leaderboard.html">
+            <span>🏆</span> <span data-lang-key="nav_leaderboard">Leaderboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="profile.html">
+            <span>👤</span> <span data-lang-key="nav_profile">My Profile</span>
+          </a>
+        </li>
+      </ul>
+      
+      <div class="sidebar-footer">
+        <div class="user-widget-sidebar">
+          <img class="sidebar-avatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=scientist" alt="User Avatar">
+          <div class="sidebar-user-info">
+            <span class="sidebar-user-name">Amit Sharma</span>
+            <span class="sidebar-user-level">Lvl 1 Student</span>
+          </div>
+        </div>
+        <a href="index.html" onclick="logoutUser(); return false;" class="btn btn-outline" style="padding: 0.5rem;" data-lang-key="nav_logout">
+          Logout
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Actions Header -->
+      <section class="header-actions">
+        <div class="welcome-message">
+          <h1 data-lang-key="nav_modules">STEM Modules</h1>
+          <p>Read lessons and solve challenges to earn XP rewards!</p>
+        </div>
+        
+        <div class="stats-bar">
+          <div class="stat-pill xp" title="Experience Points">
+            <span class="stat-icon">✨</span>
+            <span id="global-xp-value">0</span> <span data-lang-key="text_xp">XP</span>
+          </div>
+          <div class="stat-pill coins" title="Coins Collected">
+            <span class="stat-icon">🪙</span>
+            <span id="global-coins-value">0</span> <span data-lang-key="text_coins">Coins</span>
+          </div>
+          <div class="stat-pill streak" title="Daily Streak">
+            <span class="stat-icon">🔥</span>
+            <span id="global-streak-value">1</span> <span data-lang-key="text_streak">Streak</span>
+          </div>
+          
+          <div class="settings-bar" style="margin-left: 1rem;">
+            <select id="global-language-select" class="lang-toggle" style="height: 42px; border-radius: 21px;">
+              <option value="English">English</option>
+              <option value="Hindi">हिंदी (Hindi)</option>
+              <option value="Marathi">मराठी (Marathi)</option>
+            </select>
+            <button class="theme-toggle" id="global-theme-toggle">🌙</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Subject Tabs -->
+      <div class="courses-tabs">
+        <button class="tab-button active" onclick="switchSubjectTab('all')">All Paths</button>
+        <button class="tab-button" onclick="switchSubjectTab('science')">🧪 Science</button>
+        <button class="tab-button" onclick="switchSubjectTab('mathematics')">📐 Math</button>
+        <button class="tab-button" onclick="switchSubjectTab('technology')">💻 Technology</button>
+        <button class="tab-button" onclick="switchSubjectTab('engineering')">⚙️ Engineering</button>
+      </div>
+
+      <!-- Lessons Cards Container -->
+      <div class="lessons-grid" id="lessons-container">
+        <!-- Lessons rendered dynamically -->
+      </div>
+
+      <!-- Footer -->
+      <footer>
+        <p>© 2026 STEMQuest. Empowerment through gamified Education.</p>
+      </footer>
+    </main>
+
+    <!-- Side Slide Lesson modal -->
+    <div class="lesson-modal-overlay" id="lesson-modal">
+      <div class="lesson-modal-content">
+        
+        <div class="lesson-modal-header">
+          <div>
+            <h3 id="modal-lesson-title">Lesson Title</h3>
+            <span id="modal-lesson-subject" class="lesson-subject-badge" style="margin-top: 0.35rem; display: inline-block;">Subject</span>
+          </div>
+          <button class="btn btn-outline" style="border-radius: 50%; width: 40px; height: 40px; padding:0; display:flex; align-items:center; justify-content:center;" onclick="closeLessonModal()">✕</button>
+        </div>
+        
+        <div class="lesson-modal-body">
+          <div class="step-indicator" id="modal-step-dots">
+            <!-- Step dots rendered here -->
+          </div>
+          
+          <div class="step-content-box" id="modal-step-box">
+            <h4 id="modal-step-title" style="margin-bottom: 0.75rem;">Step Title</h4>
+            <p id="modal-step-content" style="font-size: 0.95rem; line-height: 1.6; color: var(--text);">Step Content</p>
+            
+            <div class="step-fact-card" id="modal-step-fact-box">
+              <strong>💡 Smart Fact:</strong>
+              <p id="modal-step-fact" style="margin-top: 0.25rem;">Fact details...</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="lesson-modal-footer">
+          <button class="btn btn-outline" id="modal-prev-btn" onclick="prevStep()">Previous</button>
+          <button class="btn btn-primary" id="modal-next-btn" onclick="nextStep()">Next</button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <div class="toast-container"></div>
+
+  <script src="js/progress.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let allLessons = [];
+    let activeSubject = 'all';
+    let currentOpenLesson = null;
+    let currentOpenStepIndex = 0;
+    
+    // Switch tab
+    function switchSubjectTab(subject) {
+      activeSubject = subject;
+      document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.textContent.toLowerCase().includes(subject) || (subject === 'all' && btn.textContent === 'All Paths')) {
+          btn.classList.add('active');
+        }
+      });
+      renderLessons();
+    }
+    
+    const FALLBACK_LESSONS = [
+      {
+        "id": "sci-1",
+        "subject": "science",
+        "title": "Space physics: Gravity & Planets",
+        "description": "Become a Space Explorer! Learn how gravity keeps planets in orbit and why we weight different on other worlds.",
+        "xp": 50,
+        "unlockedAtLevel": 1,
+        "steps": [
+          {
+            "title": "What is Gravity?",
+            "content": "Gravity is an invisible pulling force. Every object in the universe with mass pulls on every other object. The heavier the object, the stronger the pull! The sun is so heavy that its gravity keeps all 8 planets in our solar system spinning around it.",
+            "fact": "Did you know? Without gravity, we would float away into space, and there would be no atmosphere to breathe!"
+          },
+          {
+            "title": "Mass vs. Weight",
+            "content": "Mass is the amount of matter in your body, which never changes. Weight is the pulling force of gravity on your mass. Since gravity is different on each planet, your weight changes! On the Moon, gravity is only 1/6th of Earth's, so you would weigh much less and could jump incredibly high.",
+            "fact": "If you weigh 60 kg on Earth, you would weigh only 10 kg on the Moon!"
+          },
+          {
+            "title": "Orbits and Rockets",
+            "content": "To escape Earth's gravity and get into orbit, rockets must travel at a speed of about 28,000 km/h! Once in orbit, the rocket is actually in a constant state of free-fall around the Earth, which makes astronauts feel weightless.",
+            "fact": "This speed is called orbital velocity."
+          }
+        ]
+      },
+      {
+        "id": "sci-2",
+        "subject": "science",
+        "title": "Chemical Magic: Acids & Bases",
+        "description": "Learn the secret chemistry of daily items. Discover how to identify acids and bases with home experiments.",
+        "xp": 50,
+        "unlockedAtLevel": 2,
+        "steps": [
+          {
+            "title": "Acids vs. Bases",
+            "content": "Acids are sour substances, like lemon juice or vinegar. Bases are bitter, slippery substances, like soap or baking soda. Chemists use the pH scale from 0 to 14 to measure how acidic or basic a substance is. 7 is neutral (like pure water).",
+            "fact": "Lemon juice has a pH of around 2, while soap has a pH of around 9 or 10."
+          },
+          {
+            "title": "Indicators",
+            "content": "Indicators are special substances that change color when they touch acids or bases. A natural indicator is beetroot or turmeric juice. Turmeric turns bright red when exposed to a base (like detergent)!",
+            "fact": "You can make your own indicator at home using red cabbage leaves boiled in water!"
+          }
+        ]
+      },
+      {
+        "id": "math-1",
+        "subject": "mathematics",
+        "title": "Geometry Quest: Shapes & Angles",
+        "description": "Help the village build safe structures! Understand angles, triangles, and how geometric principles keep buildings standing.",
+        "xp": 50,
+        "unlockedAtLevel": 1,
+        "steps": [
+          {
+            "title": "Angles in our World",
+            "content": "Angles are formed when two straight lines meet. A right angle is exactly 90 degrees (like the corner of a notebook). Acute angles are less than 90 degrees, and obtuse angles are larger than 90 degrees. Angles determine the stability of roofs, ladders, and towers.",
+            "fact": "Houses in snowy regions have roofs with acute angles so the snow slides right off!"
+          },
+          {
+            "title": "The Power of Triangles",
+            "content": "Triangles are the strongest shape in engineering. When a force is applied to a triangle, it is distributed evenly to all three sides. Squares or rectangles easily deform under pressure, which is why bridges and electricity towers are made of interlocking triangles.",
+            "fact": "This is why truss bridges look like a series of triangles connected together!"
+          }
+        ]
+      },
+      {
+        "id": "tech-1",
+        "subject": "technology",
+        "title": "Coding loops: Repeating Instructions",
+        "description": "Master the art of automated computing. Learn how loops allow a computer to perform tasks millions of times instantly.",
+        "xp": 50,
+        "unlockedAtLevel": 1,
+        "steps": [
+          {
+            "title": "What is a Loop?",
+            "content": "Instead of writing the same instruction 100 times, programmers use a 'Loop'. A loop tells the computer to repeat a block of code as long as a certain condition is met. For example: 'While water level is below 10 liters, keep pumping water'.",
+            "fact": "Loops save coders time and keep code clean and readable!"
+          },
+          {
+            "title": "For Loops vs. While Loops",
+            "content": "A 'For Loop' is used when you know exactly how many times to repeat (e.g. repeat 10 times). A 'While Loop' is used when you don't know the exact count, but want to repeat until a state changes (e.g., repeat until the user clicks 'Stop').",
+            "fact": "An infinite loop occurs when the condition never becomes false, which can freeze your program!"
+          }
+        ]
+      },
+      {
+        "id": "eng-1",
+        "subject": "engineering",
+        "title": "Windmill Wonders: Wind Energy",
+        "description": "Solve your village energy crisis! Learn how wind turbines capture moving air and convert it into electricity.",
+        "xp": 50,
+        "unlockedAtLevel": 1,
+        "steps": [
+          {
+            "title": "Capturing the Wind",
+            "content": "Windmills use aerodynamic blades. When wind blows, it pushes against the blades, causing them to rotate. This rotational motion spins a shaft inside the generator, which spins magnets inside coils of wire to generate electricity.",
+            "fact": "Wind power is clean, green, and never runs out!"
+          },
+          {
+            "title": "Blade Design",
+            "content": "Turbine blades are shaped like airplane wings. As wind passes over the blade, it creates 'lift' on one side and pulls it forward. Modern wind turbines usually have 3 blades because this design is the most stable and balanced.",
+            "fact": "The giant blades can rotate at speeds of up to 300 km/h at their tips!"
+          }
+        ]
+      }
+    ];
+
+    // Fetch and render lessons
+    async function loadLessonsData() {
+      try {
+        const response = await fetch('data/lessons.json');
+        allLessons = await response.json();
+        renderLessons();
+      } catch (err) {
+        console.warn("Failed to fetch lessons.json, falling back to local dataset", err);
+        allLessons = FALLBACK_LESSONS;
+        renderLessons();
+      }
+    }
+    
+    function renderLessons() {
+      const container = document.getElementById('lessons-container');
+      if (!container) return;
+      
+      const state = loadUserState();
+      const userLvl = getLevel(state.xp);
+      
+      const filtered = allLessons.filter(l => activeSubject === 'all' || l.subject === activeSubject);
+      
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="grid-column: span 2; text-align: center; color: var(--text-muted); padding: 3rem;">No lessons found in this category yet!</div>`;
+        return;
+      }
+      
+      container.innerHTML = filtered.map(l => {
+        const isLocked = userLvl < l.unlockedAtLevel;
+        const isCompleted = state.completedLessons.includes(l.id);
+        const actionLabel = isCompleted ? 'Completed' : 'Start Lesson';
+        
+        return `
+          <div class="lesson-card ${l.subject} ${isLocked ? 'locked' : ''}">
+            <div>
+              <span class="lesson-subject-badge">${l.subject}</span>
+              <h3 style="margin-bottom: 0.5rem;">${l.title}</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">${l.description}</p>
+            </div>
+            
+            <div class="lesson-meta">
+              <span>✨ Reward: <strong>${l.xp} XP</strong></span>
+              ${isLocked 
+                ? `<span style="color: #d32f2f; font-weight: 700;">🔒 Unlocks at Lvl ${l.unlockedAtLevel}</span>` 
+                : `<button class="btn ${isCompleted ? 'btn-outline' : 'btn-primary'}" style="padding: 0.4rem 1rem; font-size: 0.8rem; border-radius: 20px;" onclick="openLesson('${l.id}')">
+                    ${isCompleted ? '📖 Re-Read' : '⚡ Start'}
+                   </button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    // Open single lesson modal viewer
+    function openLesson(lessonId) {
+      const lesson = allLessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+      
+      currentOpenLesson = lesson;
+      currentOpenStepIndex = 0;
+      
+      document.getElementById('modal-lesson-title').textContent = lesson.title;
+      document.getElementById('modal-lesson-subject').textContent = lesson.subject;
+      document.getElementById('modal-lesson-subject').parentElement.className = `lesson-subject-badge ${lesson.subject}`;
+      
+      document.getElementById('lesson-modal').classList.add('open');
+      updateStepView();
+    }
+    
+    function updateStepView() {
+      if (!currentOpenLesson) return;
+      const step = currentOpenLesson.steps[currentOpenStepIndex];
+      const totalSteps = currentOpenLesson.steps.length;
+      
+      // Step Dots
+      const dotsContainer = document.getElementById('modal-step-dots');
+      dotsContainer.innerHTML = Array.from({length: totalSteps}).map((_, i) => `
+        <div class="step-dot ${i === currentOpenStepIndex ? 'active' : ''}"></div>
+      `).join('');
+      
+      // Step Text
+      document.getElementById('modal-step-title').textContent = step.title;
+      document.getElementById('modal-step-content').textContent = step.content;
+      
+      // Fact Box
+      const factBox = document.getElementById('modal-step-fact-box');
+      if (step.fact) {
+        factBox.style.display = 'block';
+        document.getElementById('modal-step-fact').textContent = step.fact;
+      } else {
+        factBox.style.display = 'none';
+      }
+      
+      // Buttons styling
+      const prevBtn = document.getElementById('modal-prev-btn');
+      const nextBtn = document.getElementById('modal-next-btn');
+      
+      prevBtn.style.visibility = currentOpenStepIndex === 0 ? 'hidden' : 'visible';
+      
+      if (currentOpenStepIndex === totalSteps - 1) {
+        const state = loadUserState();
+        const completed = state.completedLessons.includes(currentOpenLesson.id);
+        nextBtn.textContent = completed ? 'Test Quiz ⚡' : 'Finish Lesson 🎉';
+        nextBtn.className = 'btn btn-secondary';
+      } else {
+        nextBtn.textContent = 'Next';
+        nextBtn.className = 'btn btn-primary';
+      }
+    }
+    
+    function nextStep() {
+      const totalSteps = currentOpenLesson.steps.length;
+      if (currentOpenStepIndex < totalSteps - 1) {
+        currentOpenStepIndex++;
+        updateStepView();
+      } else {
+        // Complete action
+        completeLesson();
+      }
+    }
+    
+    function prevStep() {
+      if (currentOpenStepIndex > 0) {
+        currentOpenStepIndex--;
+        updateStepView();
+      }
+    }
+    
+    function completeLesson() {
+      const state = loadUserState();
+      const alreadyCompleted = state.completedLessons.includes(currentOpenLesson.id);
+      
+      if (!alreadyCompleted) {
+        state.completedLessons.push(currentOpenLesson.id);
+        saveUserState(state);
+        
+        // Reward: +50 XP, +25 Coins
+        rewardUser(50, 25);
+        showToast("🎉 Lesson completed! +50 XP and +25 Coins awarded.", "reward");
+      }
+      
+      const targetId = currentOpenLesson.id;
+      closeLessonModal();
+      renderLessons();
+      
+      // Suggest taking the quiz
+      setTimeout(() => {
+        if (confirm("💡 Lesson completed! Would you like to test your understanding with a quick MCQ quiz right now?")) {
+          window.location.href = `quiz.html?lessonId=${targetId}`;
+        }
+      }, 500);
+    }
+    
+    function closeLessonModal() {
+      document.getElementById('lesson-modal').classList.remove('open');
+      currentOpenLesson = null;
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof checkAuth === 'function' && checkAuth()) {
+        loadLessonsData();
+      }
+    });
+  </script>
+</body>
+</html>

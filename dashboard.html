@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STEMQuest - Student Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar component -->
+    <aside class="sidebar">
+      <div class="logo-container">
+        <div class="logo-icon">S</div>
+        <div class="logo-text">STEMQuest</div>
+      </div>
+      
+      <ul class="nav-links">
+        <li class="nav-item active">
+          <a href="dashboard.html">
+            <span>📊</span> <span data-lang-key="nav_dashboard">Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="courses.html">
+            <span>🔬</span> <span data-lang-key="nav_modules">STEM Modules</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="leaderboard.html">
+            <span>🏆</span> <span data-lang-key="nav_leaderboard">Leaderboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="profile.html">
+            <span>👤</span> <span data-lang-key="nav_profile">My Profile</span>
+          </a>
+        </li>
+      </ul>
+      
+      <div class="sidebar-footer">
+        <div class="user-widget-sidebar">
+          <img class="sidebar-avatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=scientist" alt="User Avatar">
+          <div class="sidebar-user-info">
+            <span class="sidebar-user-name">Amit Sharma</span>
+            <span class="sidebar-user-level">Lvl 1 Student</span>
+          </div>
+        </div>
+        <a href="index.html" onclick="logoutUser(); return false;" class="btn btn-outline" style="padding: 0.5rem;" data-lang-key="nav_logout">
+          Logout
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Action Bar Header -->
+      <section class="header-actions">
+        <div class="welcome-message">
+          <h1 id="db-welcome-msg"><span data-lang-key="welcome_greeting">Ready for your STEM quest?</span></h1>
+          <p>Welcome back, <span id="db-user-name" style="font-weight: 700;">Explorer</span>!</p>
+        </div>
+        
+        <div class="stats-bar">
+          <div class="stat-pill xp" title="Experience Points">
+            <span class="stat-icon">✨</span>
+            <span id="global-xp-value">0</span> <span data-lang-key="text_xp">XP</span>
+          </div>
+          <div class="stat-pill coins" title="Coins Collected">
+            <span class="stat-icon">🪙</span>
+            <span id="global-coins-value">0</span> <span data-lang-key="text_coins">Coins</span>
+          </div>
+          <div class="stat-pill streak" title="Daily Streak">
+            <span class="stat-icon">🔥</span>
+            <span id="global-streak-value">1</span> <span data-lang-key="text_streak">Streak</span>
+          </div>
+          
+          <div class="settings-bar" style="margin-left: 1rem;">
+            <select id="global-language-select" class="lang-toggle" style="height: 42px; border-radius: 21px;">
+              <option value="English">English</option>
+              <option value="Hindi">हिंदी (Hindi)</option>
+              <option value="Marathi">मराठी (Marathi)</option>
+            </select>
+            <button class="theme-toggle" id="global-theme-toggle">🌙</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard Layout Grid -->
+      <div class="dashboard-grid">
+        
+        <!-- Left details column -->
+        <div class="left-column">
+          
+          <!-- Profile overview card -->
+          <div class="card profile-summary-card">
+            <div class="dashboard-avatar-container">
+              <img id="db-user-avatar" class="dashboard-avatar" src="" alt="Student Robot Avatar">
+              <div class="level-badge" id="db-level-number">1</div>
+            </div>
+            <div class="profile-details">
+              <h2 id="db-profile-title">Learning Progress</h2>
+              <div class="school-tag">
+                <span>🏫</span> <span id="db-school-name">Zilla Parishad High School</span>
+              </div>
+              <div class="school-tag" style="margin-top: -0.5rem; font-weight: 600; color: var(--primary);">
+                <span>📚</span> <span id="db-class-label">Class 8 Student</span>
+              </div>
+              <div class="xp-progress-container">
+                <div class="xp-labels">
+                  <span data-lang-key="text_xp">XP</span>
+                  <span id="db-xp-ratio">0 / 500 XP</span>
+                </div>
+                <div class="xp-bar-outer">
+                  <div id="db-xp-progress" class="xp-bar-inner" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Roadmap Progress map -->
+          <div class="roadmap-container">
+            <div class="roadmap-title">
+              <h3>Your STEM Adventure Map</h3>
+              <span style="font-size: 0.85rem; color: var(--primary); font-weight: 700;">Select active nodes to learn!</span>
+            </div>
+            
+            <div class="roadmap-track" id="db-roadmap-track">
+              <!-- Timeline nodes loaded dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side details Column -->
+        <div class="right-column">
+          
+          <!-- Daily Goals check-off card -->
+          <div class="card">
+            <h3 data-lang-key="text_daily_goals">Daily Goals</h3>
+            <div class="goals-list" id="db-goals-list">
+              <!-- Loaded dynamically -->
+            </div>
+          </div>
+
+          <!-- Badges Showcase card -->
+          <div class="card">
+            <h3 data-lang-key="text_badge_case">Badge Cabinet</h3>
+            <div class="badges-showcase-grid" id="db-badges-grid">
+              <!-- Loaded dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer>
+        <p>© 2026 STEMQuest. Gamified STEM Platform for Classes 6-12 in local Indian languages.</p>
+      </footer>
+    </main>
+
+    <!-- Floating AI Doubts Assistant widget -->
+    <div class="ai-assistant-widget">
+      <!-- Clickable round bubble -->
+      <div class="ai-assistant-bubble" id="ai-bubble" title="Ask STEM Doubt!">🤖</div>
+      
+      <!-- Popup Chat panel -->
+      <div class="ai-chat-window" id="ai-chat">
+        <div class="ai-chat-header">
+          <div class="ai-header-info">
+            <span class="ai-avatar">🤖</span>
+            <div>
+              <h3 data-lang-key="text_ai_assistant">AI Doubts Assistant</h3>
+              <span>Active and ready</span>
+            </div>
+          </div>
+          <button class="ai-chat-close" id="ai-close">✕</button>
+        </div>
+        
+        <div class="ai-chat-messages" id="ai-messages">
+          <!-- Messages will load here -->
+        </div>
+        
+        <div class="ai-chat-input-area">
+          <input type="text" class="ai-chat-input" id="ai-input" placeholder="Ask me any STEM question..." data-lang-key="placeholder_ai_input">
+          <button class="ai-chat-send" id="ai-send" data-lang-key="btn_ask">Send</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="toast-container"></div>
+
+  <script src="js/progress.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

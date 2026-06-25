@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STEMQuest - Gamified STEM Learning for Rural Students</title>
+  <meta name="description" content="Engaging science, tech, engineering, and mathematics challenges, quizzes, and rewards for Classes 6-12 in regional Indian languages.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    /* Unique Home Page CSS */
+    .hero-section {
+      text-align: center;
+      padding: 6rem 2rem;
+      background: radial-gradient(circle at top, rgba(108, 99, 255, 0.08) 0%, transparent 60%);
+      position: relative;
+    }
+    
+    .hero-badge {
+      display: inline-block;
+      padding: 0.35rem 1rem;
+      background-color: rgba(108, 99, 255, 0.1);
+      color: var(--primary);
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .hero-title {
+      font-size: 3.5rem;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, var(--text) 30%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+    }
+    
+    .cta-group {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+    
+    .landing-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      margin: 4rem 0;
+    }
+    
+    .landing-stat-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    
+    .stat-number {
+      font-family: var(--font-heading);
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    
+    .subject-section {
+      padding: 4rem 0;
+    }
+    
+    .section-title {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 3rem;
+    }
+    
+    .subject-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+    }
+    
+    .subject-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    
+    .subject-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .subject-icon {
+      font-size: 3rem;
+      margin-bottom: 1.25rem;
+      display: inline-block;
+    }
+    
+    .subject-card.science { border-bottom: 4px solid #4caf50; }
+    .subject-card.technology { border-bottom: 4px solid #6c63ff; }
+    .subject-card.engineering { border-bottom: 4px solid #ff9800; }
+    .subject-card.math { border-bottom: 4px solid #ffd54f; }
+    
+    .home-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 3rem;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--card);
+    }
+    
+    @media (max-width: 768px) {
+      .hero-title { font-size: 2.5rem; }
+      .landing-stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .subject-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    
+    @media (max-width: 480px) {
+      .landing-stats-grid { grid-template-columns: 1fr; }
+      .subject-grid { grid-template-columns: 1fr; }
+      .cta-group { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Landing Header -->
+  <header class="home-header">
+    <div class="logo-container" style="margin-bottom: 0;">
+      <div class="logo-icon">S</div>
+      <div class="logo-text">STEMQuest</div>
+    </div>
+    <div class="settings-bar">
+      <select id="global-language-select" class="lang-toggle" style="height: 42px; border-radius: 21px;">
+        <option value="English">English</option>
+        <option value="Hindi">हिंदी (Hindi)</option>
+        <option value="Marathi">मराठी (Marathi)</option>
+      </select>
+      <button class="theme-toggle" id="global-theme-toggle">🌙</button>
+      <a href="login.html" class="btn btn-outline" style="border-radius: 30px; padding: 0.5rem 1.5rem;" data-lang-key="nav_dashboard">Dashboard</a>
+    </div>
+  </header>
+
+  <!-- Hero Content -->
+  <main class="main-content" style="margin-left: 0; padding: 0 2rem;">
+    <section class="hero-section">
+      <span class="hero-badge">Designed for Rural India 🇮🇳</span>
+      <h1 class="hero-title">Learn. Play. Explore. Build.</h1>
+      <p class="hero-subtitle">
+        STEMQuest turns Science, Technology, Engineering, and Mathematics into a magical gamified adventure. Earn XP, collect gold coins, unlock medals, and learn with our helpful AI chatbot in your own local language!
+      </p>
+      <div class="cta-group">
+        <a href="register.html" class="btn btn-primary" style="border-radius: 30px; padding: 0.85rem 2.25rem;">Start Your Journey</a>
+        <a href="login.html" class="btn btn-outline" style="border-radius: 30px; padding: 0.85rem 2.25rem;">Login Explorer</a>
+      </div>
+    </section>
+
+    <!-- Interactive Counter Ticker -->
+    <section class="landing-stats-grid">
+      <div class="landing-stat-card">
+        <div class="stat-number">10,000+</div>
+        <div class="stat-label">Students Active</div>
+      </div>
+      <div class="landing-stat-card">
+        <div class="stat-number">50,000+</div>
+        <div class="stat-label">Quests Completed</div>
+      </div>
+      <div class="landing-stat-card">
+        <div class="stat-number">250+</div>
+        <div class="stat-label">Schools Joined</div>
+      </div>
+      <div class="landing-stat-card">
+        <div class="stat-number">15+</div>
+        <div class="stat-label">Local Districts</div>
+      </div>
+    </section>
+
+    <!-- Subject Topics Showcase -->
+    <section class="subject-section">
+      <h2 class="section-title">Explore Your Favorite Subject Paths</h2>
+      <div class="subject-grid">
+        <div class="subject-card science" onclick="window.location.href='login.html'">
+          <span class="subject-icon">🔬</span>
+          <h3>Science</h3>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">
+            Explore space physics, natural chemistry, plant secrets, and conduct virtual experiments.
+          </p>
+        </div>
+        <div class="subject-card technology" onclick="window.location.href='login.html'">
+          <span class="subject-icon">💻</span>
+          <h3>Technology</h3>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">
+            Master logic puzzles, visual code loops, computer basics, and interact with smart AI.
+          </p>
+        </div>
+        <div class="subject-card engineering" onclick="window.location.href='login.html'">
+          <span class="subject-icon">⚙️</span>
+          <h3>Engineering</h3>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">
+            Solve village design challenges, build mock windmills, test bridge weight loads.
+          </p>
+        </div>
+        <div class="subject-card math" onclick="window.location.href='login.html'">
+          <span class="subject-icon">📐</span>
+          <h3>Mathematics</h3>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">
+            Conquer geometry structures, solve equation duels, and crack daily arithmetic codes.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <p>© 2026 STEMQuest. Empowerment through gamified Education. Supporting class 6-12 learners in low-bandwidth regions.</p>
+    </footer>
+  </main>
+
+  <script src="js/progress.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
